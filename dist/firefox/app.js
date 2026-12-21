@@ -4,7 +4,7 @@
 
 // Einzige Stelle, an der die Version steht. Header-Badge und
 // JSON-Export lesen sie hier aus.
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.0.1";
 
 // Storage (LS), Zeit-Utilities, Datenschema v3 (Normalisierung, Migration,
 // Tagestypen, Saldo) und der laufende Tag stehen in core.js, damit das

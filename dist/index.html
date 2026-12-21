@@ -2110,6 +2110,185 @@ tr:hover .td-actions {
     <div class="toast" id="toast"></div>
     <div id="yt-player-container" style="display: none"></div>
     <script>
+/*!
+ * Third-party code bundled in this file (unmodified). Full license text of
+ * every package: THIRD-PARTY-LICENSES.md in the ClockOut Pro source.
+ *
+ * docx 8.5.0 (MIT)
+ *   Copyright (c) 2016 Dolan
+ * file-saver 2.0.5 (MIT)
+ *   Copyright © 2016 Eli Grey.
+ * jszip 3.10.1 (MIT (dual MIT/GPLv3, used under MIT))
+ *   Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
+ * pako 1.0.11 (MIT)
+ *   Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+ * lie 3.3.0 (MIT)
+ *   Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
+ * immediate 3.0.6 (MIT)
+ *   Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier
+ * setimmediate 1.0.5 (MIT)
+ *   Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, and Domenic Denicola
+ * xml 1.0.1 (MIT)
+ *   Copyright (c) 2011-2016 Dylan Greene <dylang@gmail.com>
+ * xml-js 1.6.11 (MIT)
+ *   Copyright (c) 2016-2017 Yousuf Almarzooqi
+ * nanoid 5.0.4 (MIT)
+ *   Copyright 2017 Andrey Sitnik <andrey@sitnik.ru>
+ * events 3.3.0 (MIT)
+ *   Copyright Joyent, Inc. and other Node contributors.
+ * process 0.11.10 (MIT)
+ *   Copyright (c) 2013 Roman Shtylman <shtylman@gmail.com>
+ * buffer 5.7.1 (MIT)
+ *   Copyright (c) Feross Aboukhadijeh, and other contributors.
+ * base64-js 1.5.1 (MIT)
+ *   Copyright (c) 2014 Jameson Little
+ * util 0.12.5 (MIT)
+ *   Copyright Joyent, Inc. and other Node contributors. All rights reserved.
+ * stream-browserify 3.0.0 (MIT)
+ *   Copyright (c) James Halliday
+ * readable-stream 3.6.0 (MIT)
+ *   Copyright Node.js contributors. All rights reserved.
+ *   Copyright Joyent, Inc. and other Node contributors. All rights reserved.
+ * string_decoder 1.1.1 (MIT)
+ *   Copyright Node.js contributors. All rights reserved.
+ *   Copyright Joyent, Inc. and other Node contributors. All rights reserved.
+ * safe-buffer 5.1.2 (MIT)
+ *   Copyright (c) Feross Aboukhadijeh
+ * util-deprecate 1.0.2 (MIT)
+ *   Copyright (c) 2014 Nathan Rajlich <nathan@tootallnate.net>
+ * call-bind 1.0.5 (MIT)
+ *   Copyright (c) 2020 Jordan Harband
+ * function-bind 1.1.2 (MIT)
+ *   Copyright (c) 2013 Raynos.
+ * get-intrinsic 1.2.2 (MIT)
+ *   Copyright (c) 2020 Jordan Harband
+ * has-symbols 1.0.3 (MIT)
+ *   Copyright (c) 2016 Jordan Harband
+ * has-tostringtag 1.0.0 (MIT)
+ *   Copyright (c) 2021 Inspect JS
+ * has-proto 1.0.1 (MIT)
+ *   Copyright (c) 2022 Inspect JS
+ * hasown 2.0.0 (MIT)
+ *   Copyright (c) Jordan Harband and contributors
+ * gopd 1.0.1 (MIT)
+ *   Copyright (c) 2022 Jordan Harband
+ * has-property-descriptors 1.0.0 (MIT)
+ *   Copyright (c) 2022 Inspect JS
+ * define-data-property 1.1.1 (MIT)
+ *   Copyright (c) 2023 Jordan Harband
+ * set-function-length 1.1.1 (MIT)
+ *   Copyright (c) Jordan Harband and contributors
+ * is-arguments 1.1.1 (MIT)
+ *   Copyright (c) 2014 Jordan Harband
+ * is-callable 1.2.7 (MIT)
+ *   Copyright (c) 2015 Jordan Harband
+ * is-generator-function 1.0.10 (MIT)
+ *   Copyright (c) 2014 Jordan Harband
+ * is-typed-array 1.1.12 (MIT)
+ *   Copyright (c) 2015 Jordan Harband
+ * which-typed-array 1.1.13 (MIT)
+ *   Copyright (c) 2015 Jordan Harband
+ * available-typed-arrays 1.0.5 (MIT)
+ *   Copyright (c) 2020 Inspect JS
+ * for-each 0.3.3 (MIT)
+ *   Copyright (c) 2012 Raynos.
+ *
+ * Licensed under the MIT License:
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ *
+ * ---- inherits 2.0.4 ----
+ *
+ * The ISC License
+ *
+ * Copyright (c) Isaac Z. Schlueter
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+ * REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+ * FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+ * INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+ * LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+ * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+ * PERFORMANCE OF THIS SOFTWARE.
+ *
+ * ---- sax 1.2.4 ----
+ *
+ * The ISC License
+ *
+ * Copyright (c) Isaac Z. Schlueter and Contributors
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+ * IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ *
+ * ====
+ *
+ * `String.fromCodePoint` by Mathias Bynens used according to terms of MIT
+ * License, as follows:
+ *
+ *     Copyright Mathias Bynens <https://mathiasbynens.be/>
+ *
+ *     Permission is hereby granted, free of charge, to any person obtaining
+ *     a copy of this software and associated documentation files (the
+ *     "Software"), to deal in the Software without restriction, including
+ *     without limitation the rights to use, copy, modify, merge, publish,
+ *     distribute, sublicense, and/or sell copies of the Software, and to
+ *     permit persons to whom the Software is furnished to do so, subject to
+ *     the following conditions:
+ *
+ *     The above copyright notice and this permission notice shall be
+ *     included in all copies or substantial portions of the Software.
+ *
+ *     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ *     EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ *     MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ *     NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ *     LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ *     OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ *     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ * ---- ieee754 1.2.1 ----
+ *
+ * Copyright 2008 Fair Oaks Labs, Inc.
+ *
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+ *
+ * 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
 /* docx@8.5.0 bundled */
 var docx = (function (exports) {
   "use strict";
@@ -29313,7 +29492,7 @@ function loadStore() {
 
 // Einzige Stelle, an der die Version steht. Header-Badge und
 // JSON-Export lesen sie hier aus.
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.0.1";
 
 // Storage (LS), Zeit-Utilities, Datenschema v3 (Normalisierung, Migration,
 // Tagestypen, Saldo) und der laufende Tag stehen in core.js, damit das

@@ -44,6 +44,13 @@ fully offline:
 - **FileSaver.js 2.0.5** (MIT) — https://github.com/eligrey/FileSaver.js —
   triggers the file download.
 
+docx's published browser bundle itself contains 39 further packages (JSZip,
+pako, sax, xml-js, nanoid and the Node.js polyfills its build inlines, such as
+`buffer` and `readable-stream`), under MIT, ISC and BSD-3-Clause. The
+`/*! … */` comment at the top of `vendor.js` carries their copyright notices
+and license texts; `THIRD-PARTY-LICENSES.md` in this archive lists every
+package with its version and verbatim license file.
+
 The four `Function(…)` / `eval` references flagged by the linter come from
 docx's transitive dependencies (`function-bind`, `get-intrinsic`,
 `is-generator-function`, `setimmediate`): polyfill fallbacks that Firefox

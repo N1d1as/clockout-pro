@@ -81,6 +81,8 @@ clockout-pro/
 ├── .agents/
 │   └── AGENTS.md       # identische Kopie für Tools, die dort suchen
 ├── .gitignore
+├── LICENSE             # MIT-Lizenz von ClockOut Pro
+├── THIRD-PARTY-LICENSES.md  # Lizenztexte aller in vendor.js eingebetteten Pakete
 └── readme.md
 ```
 
@@ -115,6 +117,8 @@ Alle Bibliotheken sind **direkt in `src/vendor.js` eingebettet** — kein CDN, k
 | `docx` | 8.5.0 | Word-Dokument-Generierung (IHK-Export) |
 | `FileSaver.js` | 2.0.5 | Datei-Download-Trigger |
 | YouTube IFrame API | — | Nur wenn Audio aktiv und eine YouTube-URL konfiguriert ist (dynamisch nachgeladen) |
+
+Das docx-Bundle bringt seinerseits 39 weitere Pakete mit (u. a. JSZip, pako, sax, xml-js, nanoid und Node-Polyfills wie `buffer` und `readable-stream`). Lizenzen sind MIT, ISC und BSD-3-Clause; Copyright-Vermerke stehen im Kopf von `src/vendor.js`, die vollständigen Lizenztexte in [`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md).
 
 ---
 
@@ -204,6 +208,13 @@ Saldo und Resturlaub werden immer berechnet, nie gespeichert. Die alten `cp2_*`-
 ---
 
 ## Release Notes
+
+### v3.0.1 — Lizenzen (2026-12-21)
+
+- ClockOut Pro steht unter der **MIT-Lizenz** (`LICENSE`).
+- **Lizenzhinweise der eingebetteten Bibliotheken:** `src/vendor.js` enthält neben docx und FileSaver.js 39 weitere Pakete aus dem docx-Bundle. Deren Copyright-Vermerke und Lizenztexte (MIT, ISC, BSD-3-Clause) stehen jetzt im Kopf von `vendor.js` und damit auch in `dist/index.html` und der Firefox-Erweiterung; `THIRD-PARTY-LICENSES.md` enthält jede Lizenzdatei im Wortlaut.
+- Das Quellcode-Zip für addons.mozilla.org enthält `LICENSE` und `THIRD-PARTY-LICENSES.md`.
+- Funktional keine Änderung.
 
 ### v3.0.0 — Neues Datenformat (2026-12-14)
 

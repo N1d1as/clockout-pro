@@ -27,7 +27,8 @@ EXT_BINARY  = ('icon-48.png', 'icon-96.png', 'icon-128.png')
 # ein eigenes Bundle und handlers.js wird erzeugt, also will Mozilla den
 # Quelltext samt Bauanleitung sehen.
 SRC_ZIP     = 'dist/clockout-pro-source.zip'
-SRC_ZIP_CONTENT = ('build.py', 'readme.md', 'src', 'extension',
+SRC_ZIP_CONTENT = ('build.py', 'readme.md', 'LICENSE',
+                   'THIRD-PARTY-LICENSES.md', 'src', 'extension',
                    'store/SOURCE-BUILD.md')
 
 # Add-ons duerfen keinen Fremdcode nachladen. Der markierte Block in

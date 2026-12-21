@@ -25,7 +25,7 @@ Deutsch ist die Hauptsprache; die englische Fassung bei „Übersetzungen verwal
 | Add-on-ID | `clockout-pro@ndxz.tech` (steht im Manifest) |
 | Kategorie | **Other** (eine eigene Kategorie für Zeiterfassung gibt es auf AMO nicht) |
 | Tags | zeiterfassung, arbeitszeit, gleitzeit, stempeluhr, time tracking, timesheet, productivity, offline |
-| Lizenz | **selbst wählen** (z. B. MIT, oder „All Rights Reserved“) |
+| Lizenz | **MIT License** (wie `LICENSE` im Repo) |
 | Datenschutzerklärung | nicht nötig – das Add-on erhebt und überträgt keine Daten |
 | Support-E-Mail / Website | eigene Adresse eintragen (z. B. auf ndxz.tech) |
 | Screenshots | `store/screenshots/1-popup.png` … `4-export.png` (1280×800) |

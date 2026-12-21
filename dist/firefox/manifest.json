@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ClockOut Pro",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Arbeitszeiterfassung mit Gleitzeitkonto, Urlaubssaldo und IHK-Berichtsheft - komplett offline, alle Daten bleiben im Browser.",
   "icons": {
     "48": "icon-48.png",
