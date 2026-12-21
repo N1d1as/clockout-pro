@@ -1,0 +1,38 @@
+# File: .gitignore
+# Brief: Ignorier-Regeln fuer Web-Projekte
+# Author: Saier
+# Date: 2026-06-10
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Env / Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Editor / OS
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# Other
+folderstructure.md
+*.lnk
+
+# Claude Code (local dev config)
+.claude/
+
+# Firefox-Erweiterung: .xpi wird bei jedem Build neu gepackt
+*.xpi
+dist/*.zip

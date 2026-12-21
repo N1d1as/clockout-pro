@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 3,
+  "app": { "name": "ClockOut Pro", "version": "3.0.0" },
+  "exportedAt": "2026-11-19T09:00:00.000Z",
+  "range": null,
+
+  "settings": {
+    "defaults": { "start": "08:00", "targetMinutes": 480, "breakMinutes": 30 },
+    "balance": { "initialMinutes": 0 },
+    "profile": {
+      "name": "",
+      "trainer": "",
+      "occupation": "Fachinformatiker/in Systemintegration",
+      "company": "",
+      "department": ""
+    },
+    "berichtsheft": { "enabled": true },
+    "projects": ["pam-notebook"],
+    "taskCategories": [
+      { "id": "network", "label": "Netzwerk" },
+      { "id": "support", "label": "Support" },
+      { "id": "onboarding", "label": "On-/Offboarding" },
+      { "id": "clients", "label": "Clients" }
+    ],
+    "subjects": ["LBTL-Linux", "LBTL-Netzwerktechnik"],
+    "audio": { "enabled": false, "normal": "", "notify": "", "overtime": "" },
+    "autoStart": false
+  },
+
+  "vacation": {
+    "2026": { "entitlementDays": 30, "carryOverDays": 0, "adjustmentDays": 0 }
+  },
+
+  "days": {
+    "2026-11-18": {
+      "type": "office",
+      "start": "08:02",
+      "end": "16:40",
+      "breakMinutes": 30,
+      "targetMinutes": 480,
+      "tasks": [
+        { "minutes": 60, "category": "network", "text": "Fehler bei eingehenden E-Mails analysiert; Ursache Firewall-Fehlkonfiguration, Regeln korrigiert", "with": ["Ausbilder"] },
+        { "minutes": 30, "category": "network", "text": "Firewall-Revisionslogs ausgewertet" },
+        { "minutes": 60, "category": "support", "text": "Support-Tätigkeiten" },
+        { "minutes": 15, "category": "onboarding", "text": "AD-Benutzer wegen Positionswechsel angepasst" },
+        { "minutes": null, "category": "clients", "project": "pam-notebook", "text": "SSH, Schlüssel und Serverzugriff eingerichtet, KeePass konfiguriert" }
+      ],
+      "note": "",
+      "privateNote": "",
+      "createdAt": 1795016700000,
+      "updatedAt": 1795016700000
+    },
+
+    "2026-11-05": {
+      "type": "school",
+      "start": "07:45",
+      "end": "15:15",
+      "breakMinutes": 70,
+      "targetMinutes": 480,
+      "lessons": [
+        { "subject": "LBTL-Linux", "from": "07:45", "to": "09:15", "periods": 2, "topics": ["Übungen mount-Befehl", "VMs für Ethical Hacking"] },
+        { "subject": "LBTL-Netzwerktechnik", "from": "10:25", "to": "11:45", "periods": 2, "topics": ["Klassenarbeit: ACL, Firewall, Campus-LANs"], "exam": true }
+      ],
+      "note": "Abgabe Projektdoku bis 12.11.",
+      "createdAt": 1793893500000,
+      "updatedAt": 1793893500000
+    },
+
+    "2026-11-02": {
+      "type": "vacation",
+      "fraction": 1,
+      "targetMinutes": 480,
+      "createdAt": 1793635200000,
+      "updatedAt": 1793635200000
+    },
+
+    "2026-10-30": {
+      "type": "vacation",
+      "fraction": 0.5,
+      "start": "08:00",
+      "end": "12:00",
+      "breakMinutes": 0,
+      "targetMinutes": 480,
+      "tasks": [
+        { "minutes": 240, "category": "support", "text": "Ticket-Queue abgearbeitet" }
+      ],
+      "createdAt": 1793376000000,
+      "updatedAt": 1793376000000
+    },
+
+    "2026-10-27": {
+      "type": "sick",
+      "targetMinutes": 480,
+      "privateNote": "Arzttermin",
+      "createdAt": 1793116800000,
+      "updatedAt": 1793116800000
+    },
+
+    "2026-07-22": {
+      "type": "office",
+      "start": "08:05",
+      "end": "12:00",
+      "breakMinutes": 15,
+      "targetMinutes": 480,
+      "tasks": [],
+      "adjustment": { "minutes": 240, "reason": "Halber Tag Gleitzeit genehmigt" },
+      "createdAt": 1784714400000,
+      "updatedAt": 1784714400000
+    }
+  },
+
+  "weeks": {
+    "2026-W47": { "note": "Schwerpunkt Firewall und E-Mail-Zustellung." }
+  },
+
+  "today": {
+    "date": "2026-11-19",
+    "type": "homeoffice",
+    "start": "08:05",
+    "breakMinutes": 30,
+    "targetMinutes": 480,
+    "tasks": [
+      { "minutes": 45, "category": "support", "text": "Druckerwarteschlange repariert" }
+    ],
+    "note": "",
+    "privateNote": "",
+    "runningTask": {
+      "text": "Server-Updates eingespielt",
+      "category": "clients",
+      "project": "",
+      "startedAt": 1795072200000
+    }
+  }
+}

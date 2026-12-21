@@ -1,0 +1,2 @@
+dist/firefox/** text eol=lf
+dist/firefox/*.png binary

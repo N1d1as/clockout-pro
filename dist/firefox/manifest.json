@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "ClockOut Pro",
+  "version": "3.0.0",
+  "description": "Arbeitszeiterfassung mit Gleitzeitkonto, Urlaubssaldo und IHK-Berichtsheft - komplett offline, alle Daten bleiben im Browser.",
+  "icons": {
+    "48": "icon-48.png",
+    "96": "icon-96.png",
+    "128": "icon-128.png"
+  },
+  "action": {
+    "default_title": "ClockOut Pro",
+    "default_icon": "icon.svg",
+    "default_popup": "popup.html"
+  },
+  "sidebar_action": {
+    "default_title": "ClockOut Pro",
+    "default_icon": "icon.svg",
+    "default_panel": "popup.html?view=sidebar",
+    "open_at_install": false
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "clockout-pro@ndxz.tech",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}

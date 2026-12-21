@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Zweite Verteidigungslinie, falls je ein esc() fehlt: kein fetch,
+         keine fremden Bilder/Skripte. 'unsafe-inline', weil build.py alles
+         inline bündelt und die on*-Attribute; YouTube nur für den
+         optionalen Sound (AGENTS.md). Die Erweiterung legt ihre eigene,
+         strengere CSP darüber. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src * data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Clientseitige Arbeitszeiterfassung mit Gleitzeitkonto, Urlaubssaldo und IHK-Berichtsheft — ohne Server, ohne Konto."
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>ClockOut Pro</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="brand">
+          <div class="brand-icon">⏱</div>
+          <div>
+            <div class="brand-name">ClockOut Pro</div>
+            <div class="brand-sub">v2.4.0 — Zeiterfassung</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <span class="date-badge" id="dateBadge"></span>
+          <span
+            class="kbd-hint"
+            title="Tastenkürzel: Alt+S = Speichern, Alt+E = Export"
+            >Alt+S / Alt+E</span
+          >
+        </div>
+      </header>
+
+      <div class="notice err" id="lockBanner" role="alert" hidden>
+        <span id="lockText"></span>
+        <button type="button" class="btn-sm" data-cp-h="0">
+          Rohdaten sichern
+        </button>
+      </div>
+
+      <div class="nav-tabs" role="tablist" aria-label="Ansicht">
+        <button
+          class="tab-btn active"
+          id="tabbtn-today"
+          data-tab="today"
+          data-cp-h="1"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-today"
+        >
+          Heute
+        </button>
+        <button
+          class="tab-btn"
+          id="tabbtn-history"
+          data-tab="history"
+          data-cp-h="2"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-history"
+          tabindex="-1"
+        >
+          Historie
+        </button>
+        <button
+          class="tab-btn"
+          id="tabbtn-export"
+          data-tab="export"
+          data-cp-h="3"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-export"
+          tabindex="-1"
+        >
+          Export
+        </button>
+        <button
+          class="tab-btn"
+          id="tabbtn-settings"
+          data-tab="settings"
+          data-cp-h="4"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-settings"
+          tabindex="-1"
+        >
+          Einstellungen
+        </button>
+      </div>
+
+      <div
+        class="tab-pane active"
+        id="tab-today"
+        role="tabpanel"
+        aria-labelledby="tabbtn-today"
+        tabindex="0"
+      >
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">Heutige Erfassung</div>
+            </div>
+
+            <div class="notice" id="editBanner" hidden>
+              <span id="editLabel"></span>
+              <button type="button" class="btn-sm" data-cp-h="5">
+                Abbrechen
+              </button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="entryDate">Datum</label>
+                <input
+                  type="date"
+                  id="entryDate"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field" data-part="times">
+                <label for="arrival">Ankunft</label>
+                <input
+                  type="time"
+                  id="arrival"
+                  value="08:00"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="soll">Soll-Zeit (h)</label>
+                <input
+                  type="number"
+                  id="soll"
+                  value="8"
+                  step="0.5"
+                  min="0"
+                  max="24"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field" data-part="times">
+                <label for="pause">Pause (Min) / Zusatz</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.4rem">
+                  <input
+                    type="number"
+                    id="pause"
+                    value="30"
+                    min="0"
+                    autocomplete="off"
+                    style="width: auto; min-width: 0; flex: 1 1 80px"
+                  />
+                  <button
+                    type="button"
+                    class="btn-sm accent"
+                    data-cp-h="6"
+                    title="5 Min Pause hinzufügen"
+                  >
+                    +5
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-sm accent"
+                    data-cp-h="7"
+                    title="10 Min Pause hinzufügen"
+                  >
+                    +10
+                  </button>
+                </div>
+              </div>
+              <div class="field" data-part="times">
+                <label for="actualEnd">Tatsächliches Ende</label>
+                <input type="time" id="actualEnd" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="workType">Typ</label>
+                <select id="workType">
+                  <!-- Optionen werden aus WORK_TYPES in app.js generiert (populateWorkTypes) -->
+                </select>
+              </div>
+              <div class="field" data-part="fraction" hidden>
+                <label for="fraction">Umfang</label>
+                <select id="fraction">
+                  <option value="1">Ganzer Tag</option>
+                  <option value="0.5">Halber Tag</option>
+                </select>
+              </div>
+
+              <div class="field full" data-part="tasks">
+                <div class="field-head">
+                  <label for="taskName">Tätigkeiten</label>
+                  <span class="field-sum" id="taskSum"></span>
+                </div>
+                <div class="entry-list" id="taskList"></div>
+                <div class="entry-row entry-new">
+                  <input
+                    class="grow"
+                    type="text"
+                    id="taskName"
+                    placeholder="Tätigkeit (z.B. Bestellanforderungen erstellt)"
+                    autocomplete="off"
+                  />
+                  <input
+                    class="num"
+                    type="number"
+                    id="taskMinutes"
+                    min="0"
+                    placeholder="Min"
+                    aria-label="Minuten"
+                    title="Dauer in Minuten — leer lassen, wenn unbekannt"
+                    autocomplete="off"
+                  />
+                  <div class="entry-sub">
+                    <select id="taskCategory" aria-label="Kategorie"></select>
+                    <input
+                      type="text"
+                      id="taskProject"
+                      placeholder="Projekt"
+                      aria-label="Projekt / Kostenstelle"
+                      autocomplete="off"
+                      list="projectList"
+                    />
+                    <input
+                      type="text"
+                      id="taskWith"
+                      placeholder="Mit wem"
+                      aria-label="Mit wem (kommagetrennt)"
+                      autocomplete="off"
+                      list="peopleList"
+                    />
+                  </div>
+                  <div class="entry-actions">
+                    <button
+                      type="button"
+                      class="btn-sm"
+                      data-cp-h="8"
+                      title="Ohne Stoppuhr eintragen (Enter)"
+                    >
+                      + Eintragen
+                    </button>
+                    <button
+                      id="taskBtn"
+                      type="button"
+                      class="btn-sm accent"
+                      data-cp-h="9"
+                    >
+                      ▶ Start
+                    </button>
+                    <span class="task-time" id="taskTime">00:00</span>
+                  </div>
+                </div>
+                <datalist id="projectList"></datalist>
+                <datalist id="peopleList"></datalist>
+              </div>
+
+              <div class="field full" data-part="lessons" hidden>
+                <div class="field-head">
+                  <span class="field-label">Unterricht</span>
+                  <span class="field-sum" id="lessonSum"></span>
+                </div>
+                <div class="entry-list" id="lessonList"></div>
+                <div>
+                  <button
+                    type="button"
+                    class="btn-sm accent"
+                    data-cp-h="10"
+                  >
+                    + Unterricht
+                  </button>
+                </div>
+                <datalist id="subjectList"></datalist>
+              </div>
+
+              <div class="field full">
+                <label for="note">Notiz</label>
+                <textarea
+                  id="note"
+                  spellcheck="true"
+                  placeholder="Freitext, z.B. Abgabe Projektdoku bis 12.11."
+                  style="resize: vertical; min-height: 60px"
+                ></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="privateNote"
+                  >Private Notiz (nur hier und im JSON-Backup)</label
+                >
+                <textarea
+                  id="privateNote"
+                  spellcheck="true"
+                  style="resize: vertical; min-height: 40px"
+                  rows="1"
+                ></textarea>
+              </div>
+
+              <div class="field" data-part="adjust">
+                <label for="adjMinutes">Korrektur (Min)</label>
+                <input
+                  type="number"
+                  id="adjMinutes"
+                  placeholder="z.B. 240"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field" data-part="adjust">
+                <label for="adjReason">Grund der Korrektur</label>
+                <input
+                  type="text"
+                  id="adjReason"
+                  placeholder="z.B. Halber Tag Gleitzeit"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div class="timer-block" id="timerBlock">
+              <div class="timer-label" id="endLabel">Geplantes Ende: —</div>
+              <div class="countdown" id="countdown">--:--:--</div>
+              <div class="prog-track">
+                <div class="prog-bar" id="progBar"></div>
+              </div>
+              <div class="prog-label" id="progLabel">0 % abgeschlossen</div>
+            </div>
+
+            <button
+              class="btn-primary"
+              id="saveBtn"
+              data-cp-h="11"
+              title="Alt+S"
+            >
+              Arbeitstag abschließen &amp; speichern
+            </button>
+          </section>
+
+          <div style="display: flex; flex-direction: column; gap: 1.25rem">
+            <section class="card">
+              <div class="card-head"><div class="card-title">Konten</div></div>
+              <div class="stat-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Zeitkonto</div>
+                  <div class="stat-val" id="zkVal">+0:00 h</div>
+                  <div class="stat-sub">Gleitzeit kumuliert</div>
+                  <div
+                    class="stat-sub"
+                    id="zkIndVal"
+                    style="
+                      font-size: 0.65rem;
+                      margin-top: 2px;
+                      color: var(--accent);
+                    "
+                  ></div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Urlaub</div>
+                  <div class="stat-val blue" id="urlaubVal">30</div>
+                  <div class="stat-sub" id="urlaubSubVal"></div>
+                  <div class="stat-ctrl">
+                    <button
+                      class="btn-sm"
+                      data-cp-h="12"
+                      title="−1 Tag"
+                    >
+                      −1
+                    </button>
+                    <button
+                      class="btn-sm"
+                      data-cp-h="13"
+                      title="−½ Tag"
+                    >
+                      −½
+                    </button>
+                    <button
+                      class="btn-sm"
+                      data-cp-h="14"
+                      title="+1 Tag"
+                    >
+                      +1
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="stat-grid" style="margin-top: 0">
+                <div class="stat-box">
+                  <div class="stat-label">Einträge gesamt</div>
+                  <div class="stat-val blue" id="totalDaysVal">0</div>
+                  <div class="stat-sub" id="totalDaysSubVal">Arbeitstage</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Ø Arbeitszeit</div>
+                  <div class="stat-val" id="avgVal">—</div>
+                  <div class="stat-sub">pro Tag</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div class="card-title">Diese Woche</div>
+              </div>
+              <div class="week-bars" id="weekBars"></div>
+              <div
+                id="weekSummary"
+                style="
+                  font-size: 0.78rem;
+                  color: var(--muted2);
+                  margin-top: 0.3rem;
+                "
+              ></div>
+            </section>
+          </div>
+
+          <section class="card col-full">
+            <div class="card-head">
+              <div class="card-title">Letzte Einträge</div>
+              <div class="card-actions">
+                <button class="btn-sm" data-cp-h="15">
+                  Alle anzeigen →
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap" id="recentWrap"></div>
+          </section>
+
+          <section
+            class="card col-full"
+            id="weeklySection"
+            style="display: none"
+          >
+            <div class="card-head">
+              <div class="card-title">
+                Wochenbericht (Stoff der Unterweisung)
+              </div>
+              <div class="card-actions">
+                <span id="currentWeekLabel" class="kbd-hint"></span>
+              </div>
+            </div>
+            <textarea
+              id="weeklyNote"
+              spellcheck="true"
+              placeholder="Zusammenfassung der Woche, Berufsschulthemen oder Abteilungslauf..."
+              data-cp-h="16"
+              style="width: 100%; resize: vertical; min-height: 100px"
+            ></textarea>
+          </section>
+        </div>
+      </div>
+
+      <div
+        class="tab-pane"
+        id="tab-history"
+        role="tabpanel"
+        aria-labelledby="tabbtn-history"
+        tabindex="0"
+      >
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title">Alle Einträge</div>
+            <div class="card-actions">
+              <div class="month-nav">
+                <button class="btn-sm" data-cp-h="17">‹</button>
+                <span class="month-label" id="monthLabel"></span>
+                <button class="btn-sm" data-cp-h="18">›</button>
+                <button
+                  class="btn-sm"
+                  data-cp-h="19"
+                >
+                  Alle
+                </button>
+              </div>
+              <button class="btn-sm accent" data-cp-h="20">
+                ↓ Export
+              </button>
+              <button class="btn-sm danger" data-cp-h="21">
+                Löschen
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap" id="historyWrap"></div>
+        </section>
+      </div>
+
+      <div
+        class="tab-pane"
+        id="tab-export"
+        role="tabpanel"
+        aria-labelledby="tabbtn-export"
+        tabindex="0"
+      >
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">Export-Optionen</div>
+            </div>
+            <div class="export-options">
+              <div class="export-row">
+                <label>Zeitraum</label>
+                <select id="exportRange" data-cp-h="22">
+                  <option value="all">Alle Einträge</option>
+                  <option value="month">Aktueller Monat</option>
+                  <option value="lastmonth">Letzter Monat</option>
+                  <option value="year">Aktuelles Jahr</option>
+                </select>
+              </div>
+              <div class="export-row">
+                <label>Format</label>
+                <select id="exportFormat" data-cp-h="23">
+                  <option value="md">Markdown (.md)</option>
+                  <option value="csv">CSV (.csv)</option>
+                  <option value="json">JSON (.json)</option>
+                  <option value="ics">Kalender (.ics / Outlook)</option>
+                </select>
+              </div>
+              <div class="export-row">
+                <label>Inhalt</label>
+                <select id="exportContent" data-cp-h="24">
+                  <option value="full">Vollständig</option>
+                  <option value="summary">Zusammenfassung</option>
+                </select>
+              </div>
+              <div class="export-row" style="margin-top: 0.5rem; gap: 0.5rem">
+                <button
+                  class="btn-sm accent"
+                  data-cp-h="25"
+                  title="Alt+E"
+                >
+                  ↓ Herunterladen
+                </button>
+                <button class="btn-sm" data-cp-h="26">
+                  ⎘ Kopieren
+                </button>
+                <button class="btn-sm" data-cp-h="27">
+                  ↺ Vorschau
+                </button>
+              </div>
+
+              <div
+                class="export-row"
+                id="wordExportSection"
+                style="
+                  display: none;
+                  margin-top: 1.5rem;
+                  padding-top: 1.5rem;
+                  border-top: 1px solid var(--border);
+                  flex-direction: column;
+                  align-items: flex-start;
+                "
+              >
+                <label style="color: var(--text); font-weight: 500"
+                  >IHK Berichtsheft generieren</label
+                >
+                <div
+                  style="
+                    font-size: 0.78rem;
+                    color: var(--muted2);
+                    margin-bottom: 0.5rem;
+                  "
+                >
+                  Exportiert die aktuelle Woche als .docx Datei. Vorher Tages-
+                  und Wochenberichte speichern!
+                </div>
+                <button
+                  class="btn-primary"
+                  data-cp-h="28"
+                  style="background: var(--accent); color: white"
+                >
+                  📘 Aktuelle Woche als Word (.docx) herunterladen
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><div class="card-title">Import</div></div>
+            <div class="settings-grid">
+              <div>
+                <div class="setting-label">JSON-Backup importieren</div>
+                <div class="setting-desc">
+                  Überschreibt alle vorhandenen Daten (ein Export mit Zeitraum
+                  nur diesen Zeitraum). Vorher exportieren!
+                </div>
+                <div style="margin-top: 0.75rem">
+                  <input
+                    type="file"
+                    id="importFile"
+                    accept=".json"
+                    style="display: none"
+                    data-cp-h="29"
+                  />
+                  <button
+                    class="btn-sm"
+                    data-cp-h="30"
+                  >
+                    📂 JSON-Datei wählen
+                  </button>
+                </div>
+              </div>
+              <hr style="border: none; border-top: 1px solid var(--border)" />
+              <div>
+                <div class="setting-label">Daten zurücksetzen</div>
+                <div class="setting-desc">
+                  Löscht alles unwiderruflich. Vorher exportieren!
+                </div>
+                <div style="margin-top: 0.75rem">
+                  <button class="btn-sm danger" data-cp-h="31">
+                    ⚠ Komplett zurücksetzen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card col-full">
+            <div class="card-head">
+              <div class="card-title">Vorschau</div>
+              <span
+                id="previewInfo"
+                style="font-size: 0.75rem; color: var(--muted)"
+              ></span>
+            </div>
+            <div class="export-preview" id="exportPreview">
+              Vorschau wird generiert …
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div
+        class="tab-pane"
+        id="tab-settings"
+        role="tabpanel"
+        aria-labelledby="tabbtn-settings"
+        tabindex="0"
+      >
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">Standard-Werte</div>
+            </div>
+            <div class="settings-grid">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Automatischer Start-of-Day</div>
+                  <div class="setting-desc">
+                    Setzt Ankunft automatisch auf die jetzige Uhrzeit beim
+                    ersten Öffnen am Tag.
+                  </div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="checkbox"
+                    id="cfg_autoStart"
+                    data-cp-h="32"
+                    style="width: 20px; height: 20px; cursor: pointer"
+                  />
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Standard Ankunft</div>
+                  <div class="setting-desc">Standard Ankunftszeit (HH:MM)</div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="time"
+                    id="cfg_arrival"
+                    value="08:00"
+                    data-cp-h="33"
+                  />
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Soll-Arbeitszeit</div>
+                  <div class="setting-desc">Standard Arbeitsstunden/Tag</div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="number"
+                    id="cfg_soll"
+                    value="8"
+                    step="0.5"
+                    min="0"
+                    max="24"
+                    data-cp-h="34"
+                  />
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Standard Pause</div>
+                  <div class="setting-desc">Pausenminuten</div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="number"
+                    id="cfg_pause"
+                    value="30"
+                    min="0"
+                    data-cp-h="35"
+                  />
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Jahresurlaub</div>
+                  <div class="setting-desc" id="cfg_urlaubYear">
+                    Urlaubstage gesamt
+                  </div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="number"
+                    id="cfg_urlaubTotal"
+                    value="30"
+                    min="0"
+                    step="0.5"
+                    data-cp-h="36"
+                  />
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Urlaubsübertrag</div>
+                  <div class="setting-desc">Resttage aus dem Vorjahr</div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="number"
+                    id="cfg_urlaubCarry"
+                    value="0"
+                    step="0.5"
+                    data-cp-h="37"
+                  />
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Start-Saldo (Min)</div>
+                  <div class="setting-desc">
+                    Manueller Übertrag für das Zeitkonto
+                  </div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="number"
+                    id="cfg_initialZk"
+                    value="0"
+                    data-cp-h="38"
+                  />
+                </div>
+              </div>
+
+              <div
+                class="setting-row"
+                style="
+                  margin-top: 0.5rem;
+                  padding-top: 0.8rem;
+                  border-top: 1px dashed var(--border);
+                "
+              >
+                <div>
+                  <div class="setting-label" style="color: var(--accent)">
+                    IHK Berichtsheft-Modus
+                  </div>
+                  <div class="setting-desc">
+                    Aktiviert wöchentliche Berichte und den Word-Export (.docx)
+                  </div>
+                </div>
+                <div class="setting-control">
+                  <input
+                    type="checkbox"
+                    id="cfg_berichtsheft"
+                    data-cp-h="39"
+                    style="width: 20px; height: 20px; cursor: pointer"
+                  />
+                </div>
+              </div>
+
+              <div
+                class="setting-row"
+                id="berichtsheftSettings"
+                style="
+                  display: none;
+                  flex-direction: column;
+                  gap: 0.9rem;
+                  margin-top: 0.5rem;
+                  padding-top: 0.8rem;
+                  border-top: 1px dashed var(--border);
+                "
+              >
+                <div
+                  style="
+                    font-weight: 600;
+                    color: var(--accent);
+                    margin-bottom: 0.2rem;
+                    align-self: flex-start;
+                  "
+                >
+                  IHK Stammdaten
+                </div>
+
+                <div class="setting-row" style="width: 100%">
+                  <div>
+                    <div class="setting-label">Auszubildende/r</div>
+                    <div class="setting-desc">Dein Vor- und Nachname</div>
+                  </div>
+                  <div class="setting-control">
+                    <input
+                      type="text"
+                      id="cfg_azubiName"
+                      placeholder="Max Mustermann"
+                      data-cp-h="40"
+                    />
+                  </div>
+                </div>
+
+                <div class="setting-row" style="width: 100%">
+                  <div>
+                    <div class="setting-label">Ausbildungsberuf</div>
+                    <div class="setting-desc">
+                      Berufsbezeichnung laut Vertrag
+                    </div>
+                  </div>
+                  <div class="setting-control">
+                    <input
+                      type="text"
+                      id="cfg_ausbildungsberuf"
+                      placeholder="z.B. Kaufmann/-frau f. IT-System-Management"
+                      data-cp-h="41"
+                    />
+                  </div>
+                </div>
+
+                <div class="setting-row" style="width: 100%">
+                  <div>
+                    <div class="setting-label">Ausbildungsbetrieb</div>
+                    <div class="setting-desc">Name des Unternehmens</div>
+                  </div>
+                  <div class="setting-control">
+                    <input
+                      type="text"
+                      id="cfg_betrieb"
+                      placeholder="Muster GmbH"
+                      data-cp-h="42"
+                    />
+                  </div>
+                </div>
+
+                <div class="setting-row" style="width: 100%">
+                  <div>
+                    <div class="setting-label">Ausbilder/in</div>
+                    <div class="setting-desc">
+                      Vor- und Nachname des Ausbilders
+                    </div>
+                  </div>
+                  <div class="setting-control">
+                    <input
+                      type="text"
+                      id="cfg_ausbilderName"
+                      placeholder="Frau/Herr Müller"
+                      data-cp-h="43"
+                    />
+                  </div>
+                </div>
+
+                <div class="setting-row" style="width: 100%">
+                  <div>
+                    <div class="setting-label">Abteilung</div>
+                    <div class="setting-desc">Aktuelle Ausbildungsstation</div>
+                  </div>
+                  <div class="setting-control">
+                    <input
+                      type="text"
+                      id="cfg_abteilung"
+                      placeholder="Deine (aktuelle) Abteilung"
+                      data-cp-h="44"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">Listen</div>
+            </div>
+            <div class="settings-grid">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Projekte (kommagetrennt)</div>
+                  <div class="setting-desc">
+                    Werden als Autocomplete-Vorschläge gezeigt
+                  </div>
+                </div>
+              </div>
+              <textarea
+                id="cfg_projects"
+                placeholder="PRJ-42, INTERN, SUPPORT, VERWALTUNG"
+                data-cp-h="45"
+                style="resize: vertical; min-height: 80px; width: 100%"
+              ></textarea>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Tätigkeitskategorien</div>
+                  <div class="setting-desc">
+                    Eine pro Zeile als <code>id: Name</code>. Der Name lässt
+                    sich jederzeit ändern, die id gehört zu den gespeicherten
+                    Tätigkeiten.
+                  </div>
+                </div>
+              </div>
+              <textarea
+                id="cfg_categories"
+                placeholder="network: Netzwerk"
+                data-cp-h="46"
+                style="resize: vertical; min-height: 110px; width: 100%"
+              ></textarea>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Schulfächer (kommagetrennt)</div>
+                  <div class="setting-desc">
+                    Vorschläge für den Unterricht an Berufsschultagen
+                  </div>
+                </div>
+              </div>
+              <textarea
+                id="cfg_subjects"
+                placeholder="LBTL-Linux, LBTL-Netzwerktechnik"
+                data-cp-h="47"
+                style="resize: vertical; min-height: 60px; width: 100%"
+              ></textarea>
+            </div>
+          </section>
+
+          <section class="card col-full">
+            <div class="card-head">
+              <div class="card-title">Audio & Sounds</div>
+            </div>
+            <div class="settings-grid">
+              <div
+                class="setting-row"
+                style="justify-content: flex-start; gap: 1rem"
+              >
+                <div class="setting-control">
+                  <input
+                    type="checkbox"
+                    id="cfg_audioEnabled"
+                    data-cp-h="48"
+                    style="width: 20px; height: 20px; cursor: pointer"
+                  />
+                </div>
+                <div>
+                  <div class="setting-label">Musik & Sounds aktivieren</div>
+                  <div class="setting-desc">
+                    Spielt im Hintergrund ab (erfordert meist einen ersten Klick
+                    auf die Seite)
+                  </div>
+                </div>
+              </div>
+              <div class="setting-row" style="width: 100%">
+                <div>
+                  <div class="setting-label">
+                    Hintergrundmusik (Reguläre Zeit)
+                  </div>
+                  <div class="setting-desc">Link zu einer Audiodatei (z.B. .mp3)</div>
+                </div>
+                <div
+                  class="setting-control"
+                  style="flex: 1; max-width: 400px; margin-left: 1rem"
+                >
+                  <input
+                    type="text"
+                    id="cfg_audioNormal"
+                    placeholder="z.B. https://example.com/gong.mp3"
+                    data-cp-h="49"
+                  />
+                </div>
+              </div>
+              <div class="setting-row" style="width: 100%">
+                <div>
+                  <div class="setting-label">Feierabend Benachrichtigung</div>
+                  <div class="setting-desc">
+                    Wird beim Wechsel in die Überstunden einmalig abgespielt
+                  </div>
+                </div>
+                <div
+                  class="setting-control"
+                  style="flex: 1; max-width: 400px; margin-left: 1rem"
+                >
+                  <input
+                    type="text"
+                    id="cfg_audioNotify"
+                    placeholder="z.B. .mp3 URL"
+                    data-cp-h="50"
+                  />
+                </div>
+              </div>
+              <div class="setting-row" style="width: 100%">
+                <div>
+                  <div class="setting-label">
+                    Hintergrundmusik (Überstunden-Zone)
+                  </div>
+                  <div class="setting-desc">Link zu einer Audiodatei (z.B. .mp3)</div>
+                </div>
+                <div
+                  class="setting-control"
+                  style="flex: 1; max-width: 400px; margin-left: 1rem"
+                >
+                  <input
+                    type="text"
+                    id="cfg_audioOvertime"
+                    placeholder="z.B. https://example.com/fanfare.mp3"
+                    data-cp-h="51"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card col-full">
+            <div class="card-head">
+              <div class="card-title">Tastenkürzel</div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Kürzel</th>
+                  <th>Aktion</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="kbd-hint">Alt + S</span></td>
+                  <td>Arbeitstag speichern</td>
+                </tr>
+                <tr>
+                  <td><span class="kbd-hint">Alt + E</span></td>
+                  <td>Export herunterladen</td>
+                </tr>
+                <tr>
+                  <td><span class="kbd-hint">Alt + 1–4</span></td>
+                  <td>Tabs wechseln</td>
+                </tr>
+                <tr>
+                  <td><span class="kbd-hint">Alt + N</span></td>
+                  <td>Notizfeld fokussieren</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div id="yt-player-container" style="display: none"></div>
+    <script src="vendor.js"></script>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+    <script src="handlers.js"></script>
+  </body>
+</html>
